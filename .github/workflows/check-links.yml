@@ -63,7 +63,8 @@ jobs:
           fi
 
       - name: Comment on PR with link check results
-        if: ${{ github.event_name == 'pull_request' }}
+        # Skipped for PRs from forks, because GITHUB_TOKEN is read-only there.
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
         uses: mshick/add-pr-comment@v3
         with:
           message-id: external-links-check
