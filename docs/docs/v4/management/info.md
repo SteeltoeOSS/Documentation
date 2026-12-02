@@ -16,7 +16,7 @@ Each key must be prefixed with `Management:Endpoints:Info:`.
 | `Enabled` | Whether the endpoint is enabled | `true` |
 | `ID` | The unique ID of the endpoint | `info` |
 | `Path` | The relative path at which the endpoint is exposed | same as `ID` |
-| `RequiredPermissions` | Permissions required to access the endpoint, when running on Cloud Foundry | `Restricted` |
+| `RequiredPermissions` | Permissions required to access the endpoint when running on Cloud Foundry | `Restricted` |
 | `AllowedVerbs` | An array of HTTP verbs at which the endpoint is exposed | `GET` |
 
 ## Enable HTTP Access
