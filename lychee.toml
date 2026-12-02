@@ -10,20 +10,19 @@ host_concurrency = 5
 host_request_interval = "250ms"
 exclude_loopback = true
 
-# Browser-like UA so sites that block bots (e.g. mysql.com) respond normally.
-user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
-
 exclude = [
     # Placeholder hostnames in code samples.
     "fortuneservice",
     "\\.internal",
     "(?i)consul-register-example",
-    # mysql.com returns 403 to automated requests despite browser-like UA.
+    # mysql.com returns 403 to automated requests; a browser-like User Agent does not help.
     "mysql\\.com",
+    # w3.org is protected by a Cloudflare bot challenge, which returns 403 to automated requests.
+    "w3\\.org",
     # False positives: these sites generate anchor IDs via JS, so fragments
     # aren't in the raw HTML. Track https://github.com/lycheeverse/lychee/issues/1729
     "https://learn\\.microsoft\\.com/.*#remarks",
-    "https://github\\.com/.*#",
+    "https://github\\.com/.*#issuecomment-",
 ]
 
 exclude_path = [

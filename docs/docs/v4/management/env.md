@@ -12,9 +12,9 @@ Each key must be prefixed with `Management:Endpoints:Env:`.
 | `Enabled` | Whether the endpoint is enabled | `true` |
 | `ID` | The unique ID of the endpoint | `env` |
 | `Path` | The relative path at which the endpoint is exposed | same as `ID` |
-| `RequiredPermissions` | Permissions required to access the endpoint, when running on Cloud Foundry | `Restricted` |
+| `RequiredPermissions` | Permissions required to access the endpoint when running on Cloud Foundry | `Full` |
 | `AllowedVerbs` | An array of HTTP verbs at which the endpoint is exposed | `GET` |
-| `KeysToSanitize` | An array of keys to sanitize [^1] | `[ "password", "secret", "key", "token", ".*credentials.*", "vcap_services" ]` |
+| `KeysToSanitize` | An array of keys to sanitize [^1] | `[ "password", "secret", "key", "token", ".*credentials.*", "vcap_services", ".*connectionstring.*" ]` |
 
 [^1]: A key can be a simple string that the property must end with, or a regular expression. A case-insensitive match is always performed. Use a single-element empty string to disable sanitization.
 
