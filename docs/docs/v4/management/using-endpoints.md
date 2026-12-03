@@ -23,6 +23,7 @@ The following table describes the available Steeltoe management endpoints that c
 | [httpexchanges](./httpexchanges.md) | Gathers recently processed HTTP requests |
 | [hypermedia](./hypermedia.md) | Lists the active management endpoints and their links |
 | [info](./info.md) | Customizable endpoint that gathers arbitrary application information (such as app version) |
+| [logfile](./logfile.md) | Returns the contents of the application log file |
 | [loggers](./loggers.md) | Gathers existing logger categories and allows changing their minimum levels at runtime |
 | [mappings](./mappings.md) | Reports the configured ASP.NET routes and route templates |
 | [prometheus](./prometheus.md) | Exposes metrics collected using built-in instrumentation of various aspects of the application in the Prometheus format |
