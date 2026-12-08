@@ -4,6 +4,7 @@
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
 
 if (-not (Get-Command lychee -ErrorAction SilentlyContinue)) {
     throw 'lychee not found. Install: cargo install lychee, scoop install lychee, or winget install lycheeverse.lychee'
@@ -22,10 +23,6 @@ try {
     Write-Output "Checking external links in $($mdFiles.Count) markdown files ..."
 
     & lychee '**/*.md'
-
-    if ($LASTEXITCODE -ne 0) {
-        throw "lychee exited with code $LASTEXITCODE"
-    }
 }
 finally {
     Pop-Location

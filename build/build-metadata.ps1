@@ -4,8 +4,9 @@ param (
     [string] $SteeltoeVersion
 )
 
-set-StrictMode -Version Latest
+Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
 
 Write-Host "Starting value of DOCFX_SOURCE_BRANCH_NAME: '$env:DOCFX_SOURCE_BRANCH_NAME'"
 $OriginalSourceBranchName = $env:DOCFX_SOURCE_BRANCH_NAME
@@ -13,18 +14,6 @@ $OriginalSourceBranchName = $env:DOCFX_SOURCE_BRANCH_NAME
 # Get the script's directory
 $baseDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Push-Location $baseDir
-
-function EnsureDocfxBinaries() {
-    # Temporary workaround until a proper DocFX build supporting .NET 10 is available.
-    $zipFile = [IO.Path]::Combine($env:TEMP, 'docfx-net10-binaries.zip')
-
-    if (!(Test-Path -Path 'docfx-net10-binaries')) {
-        Invoke-WebRequest -Uri 'https://ent.box.com/shared/static/3b9s1j71jmcsbjgug0yjel8fohk1n720.zip' -Method 'GET' -OutFile $zipFile
-        Expand-Archive $zipFile -Force
-    }
-}
-
-EnsureDocfxBinaries
 
 # Repository information
 $gitSourcesUrl = 'https://github.com/SteeltoeOSS/Steeltoe'
@@ -65,57 +54,64 @@ function Clone-Source-Build-Metadata
 
     Write-Output "Setting DOCFX_SOURCE_BRANCH_NAME to '$branch'"
     $env:DOCFX_SOURCE_BRANCH_NAME = $branch
-    Write-Output "Running command: dotnet exec docfx-net10-binaries/docfx.dll metadata $apiFile"
-    dotnet exec docfx-net10-binaries/docfx.dll metadata $apiFile
+    Write-Output "Running command: dotnet docfx metadata $apiFile"
+    dotnet docfx metadata $apiFile
 }
 
-$buildAll = $false;
-if($PSBoundParameters.ContainsKey('SteeltoeVersion'))
-{
-    Write-Output "Building for single version: $SteeltoeVersion"
-}
-else
-{
-    $buildAll = $true
-    Write-Output 'Building for all versions'
-}
+try {
+    # Restore docfx tool
+    dotnet tool restore
 
-if ($buildAll -or $SteeltoeVersion -eq '2')
-{
-    Clone-Source-Build-Metadata 2
-}
-if ($buildAll -or $SteeltoeVersion -eq '3')
-{
-    Clone-Source-Build-Metadata 3
-}
-if ($buildAll -or $SteeltoeVersion -eq '4')
-{
-    Clone-Source-Build-Metadata 4
-}
-if ($SteeltoeVersion -eq 'source')
-{
-    Clone-Source-Build-Metadata 'source'
-}
+    $buildAll = $false;
+    if($PSBoundParameters.ContainsKey('SteeltoeVersion'))
+    {
+        Write-Output "Building for single version: $SteeltoeVersion"
+    }
+    else
+    {
+        $buildAll = $true
+        Write-Output 'Building for all versions'
+    }
 
-Write-Output "Setting DOCFX_SOURCE_BRANCH_NAME back to '$OriginalSourceBranchName'"
-$env:DOCFX_SOURCE_BRANCH_NAME = $OriginalSourceBranchName
+    if ($buildAll -or $SteeltoeVersion -eq '2')
+    {
+        Clone-Source-Build-Metadata 2
+    }
+    if ($buildAll -or $SteeltoeVersion -eq '3')
+    {
+        Clone-Source-Build-Metadata 3
+    }
+    if ($buildAll -or $SteeltoeVersion -eq '4')
+    {
+        Clone-Source-Build-Metadata 4
+    }
+    if ($SteeltoeVersion -eq 'source')
+    {
+        Clone-Source-Build-Metadata 'source'
+    }
 
-$buildArgs = @('exec', 'docfx-net10-binaries/docfx.dll', 'build', (Join-Path '..' 'docs' 'docfx-all.json'))
-if ($buildAll -eq $true) {
-    $buildArgs += '--warningsAsErrors'
-    $buildArgs += 'true'
+    Write-Output "Reverting DOCFX_SOURCE_BRANCH_NAME back to '$OriginalSourceBranchName'"
+    $env:DOCFX_SOURCE_BRANCH_NAME = $OriginalSourceBranchName
+
+    $buildArgs = @('docfx', 'build', (Join-Path '..' 'docs' 'docfx-all.json'))
+    if ($buildAll -eq $true) {
+        $buildArgs += '--warningsAsErrors'
+        $buildArgs += 'true'
+    }
+
+    Write-Output "Running command: dotnet $buildArgs"
+    dotnet $buildArgs
+
+    # Due to an apparent bug within docfx, Steeltoe's favicon.ico is overwritten by the docfx icon (when using any group with build content)
+    # Overwrite the file so the Steeltoe favicon is deployed.
+    Copy-Item -Path (Join-Path ".." "docs" "favicon.ico") -Destination (Join-Path ".." "src" "Steeltoe.io" "wwwroot")
 }
+catch {
+    Write-Output "Reverting DOCFX_SOURCE_BRANCH_NAME back to '$OriginalSourceBranchName'"
+    $env:DOCFX_SOURCE_BRANCH_NAME = $OriginalSourceBranchName
 
-Write-Output "Running command: dotnet $buildArgs"
-dotnet $buildArgs
-
-if ($LastExitCode -ne 0)
-{
-    throw "docfx build failed with exit code $LastExitCode"
+    throw
 }
-
-# Due to an apparent bug within docfx, Steeltoe's favicon.ico is overwritten by the docfx icon (when using any group with build content)
-# Overwrite the file so the Steeltoe favicon is deployed.
-Copy-Item -Path (Join-Path ".." "docs" "favicon.ico") -Destination (Join-Path ".." "src" "Steeltoe.io" "wwwroot")
-
-Pop-Location
+finally {
+    Pop-Location
+}
