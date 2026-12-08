@@ -4,14 +4,12 @@ param (
     [string] $SteeltoeVersion
 )
 
-set-StrictMode -Version Latest
+Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
 
 Write-Host "Starting value of DOCFX_SOURCE_BRANCH_NAME: '$env:DOCFX_SOURCE_BRANCH_NAME'"
 $OriginalSourceBranchName = $env:DOCFX_SOURCE_BRANCH_NAME
-
-# Restore docfx tool
-dotnet tool restore
 
 # Get the script's directory
 $baseDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -60,53 +58,60 @@ function Clone-Source-Build-Metadata
     dotnet docfx metadata $apiFile
 }
 
-$buildAll = $false;
-if($PSBoundParameters.ContainsKey('SteeltoeVersion'))
-{
-    Write-Output "Building for single version: $SteeltoeVersion"
-}
-else
-{
-    $buildAll = $true
-    Write-Output 'Building for all versions'
-}
+try {
+    # Restore docfx tool
+    dotnet tool restore
 
-if ($buildAll -or $SteeltoeVersion -eq '2')
-{
-    Clone-Source-Build-Metadata 2
-}
-if ($buildAll -or $SteeltoeVersion -eq '3')
-{
-    Clone-Source-Build-Metadata 3
-}
-if ($buildAll -or $SteeltoeVersion -eq '4')
-{
-    Clone-Source-Build-Metadata 4
-}
-if ($SteeltoeVersion -eq 'source')
-{
-    Clone-Source-Build-Metadata 'source'
-}
+    $buildAll = $false;
+    if($PSBoundParameters.ContainsKey('SteeltoeVersion'))
+    {
+        Write-Output "Building for single version: $SteeltoeVersion"
+    }
+    else
+    {
+        $buildAll = $true
+        Write-Output 'Building for all versions'
+    }
 
-Write-Output "Setting DOCFX_SOURCE_BRANCH_NAME back to '$OriginalSourceBranchName'"
-$env:DOCFX_SOURCE_BRANCH_NAME = $OriginalSourceBranchName
+    if ($buildAll -or $SteeltoeVersion -eq '2')
+    {
+        Clone-Source-Build-Metadata 2
+    }
+    if ($buildAll -or $SteeltoeVersion -eq '3')
+    {
+        Clone-Source-Build-Metadata 3
+    }
+    if ($buildAll -or $SteeltoeVersion -eq '4')
+    {
+        Clone-Source-Build-Metadata 4
+    }
+    if ($SteeltoeVersion -eq 'source')
+    {
+        Clone-Source-Build-Metadata 'source'
+    }
 
-$buildArgs = @('docfx', 'build', (Join-Path '..' 'docs' 'docfx-all.json'))
-if ($buildAll -eq $true) {
-    $buildArgs += '--warningsAsErrors'
-    $buildArgs += 'true'
+    Write-Output "Reverting DOCFX_SOURCE_BRANCH_NAME back to '$OriginalSourceBranchName'"
+    $env:DOCFX_SOURCE_BRANCH_NAME = $OriginalSourceBranchName
+
+    $buildArgs = @('docfx', 'build', (Join-Path '..' 'docs' 'docfx-all.json'))
+    if ($buildAll -eq $true) {
+        $buildArgs += '--warningsAsErrors'
+        $buildArgs += 'true'
+    }
+
+    Write-Output "Running command: dotnet $buildArgs"
+    dotnet $buildArgs
+
+    # Due to an apparent bug within docfx, Steeltoe's favicon.ico is overwritten by the docfx icon (when using any group with build content)
+    # Overwrite the file so the Steeltoe favicon is deployed.
+    Copy-Item -Path (Join-Path ".." "docs" "favicon.ico") -Destination (Join-Path ".." "src" "Steeltoe.io" "wwwroot")
 }
+catch {
+    Write-Output "Reverting DOCFX_SOURCE_BRANCH_NAME back to '$OriginalSourceBranchName'"
+    $env:DOCFX_SOURCE_BRANCH_NAME = $OriginalSourceBranchName
 
-Write-Output "Running command: dotnet $buildArgs"
-dotnet $buildArgs
-
-if ($LastExitCode -ne 0)
-{
-    throw "docfx build failed with exit code $LastExitCode"
+    throw
 }
-
-# Due to an apparent bug within docfx, Steeltoe's favicon.ico is overwritten by the docfx icon (when using any group with build content)
-# Overwrite the file so the Steeltoe favicon is deployed.
-Copy-Item -Path (Join-Path ".." "docs" "favicon.ico") -Destination (Join-Path ".." "src" "Steeltoe.io" "wwwroot")
-
-Pop-Location
+finally {
+    Pop-Location
+}
