@@ -169,6 +169,19 @@ body[data-yaml-mime=ApiPage] article dl.parameters > dt > code {
     }
 }
 
+/* The version toggles sit above the TOC, so the TOC takes the remaining height instead of 100%.
+   Otherwise the sidebar overflows and scrolling to the active entry pushes the toggles out of view. */
+.toc-offcanvas .offcanvas-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.toc-offcanvas .offcanvas-body > nav.toc {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+}
+
 /* ===================== DARK MODE ===================== */
 [data-bs-theme="dark"] {
     body {
