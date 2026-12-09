@@ -27,7 +27,7 @@ Also add a NuGet reference to one of the .NET drivers listed above, as you would
 
 ### Configure connection string
 
-The available connection string parameters for Redis are described in [StackExchange.Redis](https://stackexchange.github.io/StackExchange.Redis/Configuration.html).
+The available connection string parameters for Redis are described in [StackExchange.Redis](https://seredis.dev/Configuration).
 
 The following example `appsettings.json` works with either docker container referred to earlier:
 
