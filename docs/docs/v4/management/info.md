@@ -146,7 +146,7 @@ The response is always returned as JSON:
 
 ## Custom Contributors
 
-If you want to provide custom information for your application, create a class that implements the `IInfoContributor` interface and then add it to the service container.
+If you want to provide custom information for your application, create a class that implements the [`IInfoContributor`](xref:Steeltoe.Management.Endpoint.Actuators.Info.IInfoContributor) interface and then add it to the service container.
 
 The following example contributor adds the local server time:
 

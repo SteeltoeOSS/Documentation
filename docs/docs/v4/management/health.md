@@ -3,7 +3,7 @@
 You can use the Steeltoe Health endpoint to query the status of your running application.
 It is often used to monitor software and alert someone if a production system goes down.
 
-Health information is collected from all `IHealthContributor` implementations registered in the application,
+Health information is collected from all [`IHealthContributor`](xref:Steeltoe.Common.HealthChecks.IHealthContributor) implementations registered in the application,
 as well as from [ASP.NET Core Health Checks](https://learn.microsoft.com/aspnet/core/host-and-deploy/health-checks).
 Steeltoe includes several contributors, out-of-the-box, that you can use.
 Other Steeltoe components typically add their own contributors where applicable.
