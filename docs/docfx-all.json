@@ -22,8 +22,7 @@
       {
         "files": "*.{md|yml}",
         "src": "api/v4/",
-        "dest": "api/v4/",
-        "group": "v4"
+        "dest": "api/v4/"
       },
       {
         "files": "*.{md|yml}",

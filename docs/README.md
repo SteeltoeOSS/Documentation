@@ -26,6 +26,8 @@ Visual Studio Code users may find the [Docs Authoring Pack](https://marketplace.
 
 Markdown files can contain a YAML header. Values in this header let you control page design and set the page's `UID`. The `UID` can be used to create a reference to the page using an `xref`. The shorthand `@` syntax is not recommended, because broken links aren't reliably validated when used. The easiest way to reference other pages is to use Markdown syntax, for example: `[link title](../example.md#section-title)`.
 
+To link to a type or member in the v4 API Browser, use its `UID`, which is its fully qualified name, for example: `<xref:Steeltoe.Common.ApplicationInstanceInfo>` or `[custom title](xref:Steeltoe.Common.ApplicationInstanceInfo)`. These links are only resolved in the full build that includes API Browser content (`docfx-all.json`, see [build/README.md](../build/README.md)). The v2 and v3 API Browsers are built in separate groups, so link to their pages with a regular link, for example: `[ApplicationInstanceInfo](/api/v3/Steeltoe.Common.ApplicationInstanceInfo.html)`.
+
 For more information, see [Links and Cross References](https://dotnet.github.io/docfx/docs/links-and-cross-references.html).
 
 > [!NOTE]

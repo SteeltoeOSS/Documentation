@@ -39,6 +39,9 @@
     ]
   },
   "rules": {
-    "InvalidFileLink": "warning"
+    "InvalidFileLink": "warning",
+    // API Browser content is excluded here, so links to it (such as <xref:Steeltoe.Common.ApplicationInstanceInfo>) can't be resolved.
+    // The full build (docfx-all.json) still reports them as warnings.
+    "UidNotFound": "info"
   }
 }
