@@ -24,6 +24,10 @@
     link.classList.add(isActive ? "btn-primary" : "btn-outline-primary");
     if (isActive) {
       link.setAttribute("aria-current", "page");
+
+      // Keep the version when moving between the documentation and the API Browser through the navigation bar.
+      const navbarPath = link.closest("#api-docs-toggle") ? "/docs" : "/api";
+      document.querySelector(`#navbar a.dropdown-item[href="${navbarPath}"]`)?.setAttribute("href", link.getAttribute("href"));
     }
 
     link.addEventListener("click", async event => {
