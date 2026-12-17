@@ -148,6 +148,10 @@ body[data-yaml-mime=ApiPage] article dl.parameters > dt > code {
     body:not([data-search])[data-layout=""] > main > .affix,
     body:not([data-search])[data-layout=conceptual] > main > .affix {
         top: calc(80px + 1.6rem);
+        /* Before the page is scrolled, the sidebars start below the header (102px high at most), so they must be
+           shorter than the default to end above the bottom of the window. Otherwise the last part of the TOC is
+           below the window, and scrolling to an active entry in that part also scrolls the page. */
+        max-height: calc(100vh - 102px - 1.6rem);
     }
 }
 
@@ -167,6 +171,19 @@ body[data-yaml-mime=ApiPage] article dl.parameters > dt > code {
     .offcanvas-body {
         flex-direction: column;
     }
+}
+
+/* The version toggles sit above the TOC, so the TOC takes the remaining height instead of 100%.
+   Otherwise the sidebar overflows and scrolling to the active entry pushes the toggles out of view. */
+.toc-offcanvas .offcanvas-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.toc-offcanvas .offcanvas-body > nav.toc {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
 }
 
 /* ===================== DARK MODE ===================== */

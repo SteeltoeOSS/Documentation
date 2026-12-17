@@ -44,7 +44,19 @@ app.UseRouting();
 // UseStatusCodePagesWithReExecute must happen before anti-forgery to prevent errors
 app.UseStatusCodePagesWithReExecute("/404");
 app.UseAntiforgery();
-app.MapRazorComponents<App>();
+app.MapRazorComponents<App>().Add(endpointBuilder =>
+{
+    // The version toggles probe the target page with a HEAD request before switching versions.
+    // Razor component endpoints only accept GET and POST, so without this a HEAD request to a missing page
+    // (re-executed as /404) or to a redirect page (such as /docs/v4/) returns 405 instead of 404 or a redirect.
+    // Routing only reads the last IHttpMethodMetadata entry of an endpoint (the entries are not combined),
+    // so add a copy of that entry that also accepts HEAD, instead of an entry with only HEAD.
+    if (endpointBuilder.Metadata.OfType<IHttpMethodMetadata>().LastOrDefault() is { } methodMetadata &&
+        methodMetadata.HttpMethods.Contains(HttpMethods.Get) && !methodMetadata.HttpMethods.Contains(HttpMethods.Head))
+    {
+        endpointBuilder.Metadata.Add(new HttpMethodMetadata([.. methodMetadata.HttpMethods, HttpMethods.Head], methodMetadata.AcceptCorsPreflight));
+    }
+});
 
 
 app.Run();
